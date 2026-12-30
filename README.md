@@ -1,0 +1,1 @@
+Vendor performance analysis is the process of measuring, comparing, and reviewing suppliers against agreed SLAs, quality standards, and cost targets using operational and financial data. Done well, it helps you spot supply risks early, renegotiate terms, and decide which contracts to renew or replace.
