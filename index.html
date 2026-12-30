@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>northstar · Vendor Performance (PyScript)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+  <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#f6f8fc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;
+      --indigo:#4f46e5;--teal:#0d9488;--amber:#d97706;--coral:#e11d48;--th:#f8fafc;
+      --shadow:0 4px 16px rgba(15,23,42,.06);
+    }
+    body.dark{
+      --bg:#0b1120;--card:#111a2e;--text:#e5e7eb;--muted:#94a3b8;--border:#1f2a44;
+      --th:#16223b;--shadow:0 4px 18px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;padding:22px 20px}
+    .hero-inner{max-width:1260px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .hero h1{margin:0;font-size:22px}
+    .hero-meta{color:#cbd5e1;font-size:13px;margin-top:3px}
+    .btn{background:var(--indigo);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit;font-size:13px}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+    .wrap{max-width:1260px;margin:18px auto 40px;padding:0 18px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:16px;margin-bottom:16px}
+    .kpi-label{font-size:12px;font-weight:600;text-transform:uppercase;color:var(--muted)}
+    .kpi-val{font-size:24px;font-weight:700;margin-top:4px}
+    .muted{color:var(--muted);font-size:13px}
+    .msg{padding:10px 14px;border-radius:9px;margin-top:10px;font-size:13px}
+    .msg.ok{background:rgba(13,148,136,.14);color:#0f766e}
+    .msg.err{background:rgba(225,29,72,.14);color:#be123c}
+    .msg.info{background:rgba(79,70,229,.12);color:#4338ca}
+    .py-error{display:none !important}
+    .err-card{background:#fef2f2;color:#7f1d1d;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-wrap:anywhere;word-break:break-word}
+    body.dark .err-card{background:#3b141a;color:#fecaca;border-color:#7f1d1d}
+    .err-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-weight:700;margin-bottom:4px}
+    .err-dismiss{background:transparent;border:0;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+    .err-hint{margin-top:6px;font-size:12px;opacity:.9}
+    .ready-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(13,148,136,.14);color:#0f766e;font-size:12px;font-weight:600}
+    body.dark .ready-pill{color:#5eead4}
+    body.dark .msg.ok{color:#5eead4} body.dark .msg.err{color:#fda4af} body.dark .msg.info{color:#a5b4fc}
+    .scroll{overflow:auto;max-height:420px;border:1px solid var(--border);border-radius:10px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{position:sticky;top:0;background:var(--th);padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap}
+    td{padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+    .badge{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+    .b-good{background:rgba(13,148,136,.14);color:#0f766e}
+    .b-warn{background:rgba(217,119,6,.14);color:#b45309}
+    .b-poor{background:rgba(225,29,72,.14);color:#be123c}
+    body.dark .b-good{color:#5eead4} body.dark .b-warn{color:#fcd34d} body.dark .b-poor{color:#fda4af}
+    input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit}
+    .hidden{display:none}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .tab{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-weight:600;font-size:13px}
+    .tab.active{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>northstar · Vendor Performance Intelligence</h1>
+      <div class="hero-meta">100% Client-Side Python (PyScript + Pandas) · No Server · No Database · No API Keys</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="downloadBtn" onclick="downloadCsv()" disabled>Download vendor_performance.csv</button>
+      <button class="btn btn-ghost" onclick="toggleTheme()">Light / Dark</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="pyLoading" class="msg info">⏳ <span id="pyStep">Downloading Python &amp; pandas…</span> (<span id="pyElapsed">0</span>s)</div>
+  <div id="pyReady" class="hidden" style="margin-bottom:10px"><span class="ready-pill">● Ready</span></div>
+
+  <section class="card">
+    <h3 style="margin:0 0 8px">Upload Vendor Transactions CSV</h3>
+    <p class="muted" style="margin:0 0 10px">Required: <code>vendor_name</code>, <code>promised_date</code>, <code>receipt_date</code>, <code>ordered_qty</code>, <code>received_qty</code>, <code>po_unit_price</code>, <code>invoice_unit_price</code>, <code>invoice_amount</code> · Optional: <code>defect_qty</code>, <code>quality_issue_count</code>, <code>issue_date</code>, <code>resolved_date</code></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+      <button class="btn" id="loadBtn" disabled>Validate and load</button>
+    </div>
+    <div id="statusMsg"></div>
+    <div id="previewWrap" class="hidden" style="margin-top:12px">
+      <strong>CSV Preview (first 5 rows)</strong>
+      <div class="scroll" style="margin-top:6px"><table id="previewTbl"></table></div>
+    </div>
+  </section>
+
+  <div id="appArea" class="hidden">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('dash',this)">Dashboard</button>
+      <button class="tab" onclick="showTab('leak',this)">Money Leakage</button>
+      <button class="tab" onclick="showTab('card',this)">Report Card</button>
+      <button class="tab" onclick="showTab('cmp',this)">Compare Vendors</button>
+      <button class="tab" onclick="showTab('act',this)">Action List</button>
+    </div>
+
+    <div id="tab-dash">
+      <section class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <label class="muted">Vendor<br><select id="vendorFilter" onchange="renderAll()"><option value="">All vendors</option></select></label>
+        <label class="muted">From (receipt_date)<br><input id="fromDate" type="date" onchange="window.applyDateFilter && window.applyDateFilter()"></label>
+        <label class="muted">To (receipt_date)<br><input id="toDate" type="date" onchange="window.applyDateFilter && window.applyDateFilter()"></label>
+        <label class="muted">Search<br><input id="searchBox" type="search" placeholder="Search vendor…" oninput="renderAll()"></label>
+      </section>
+      <section class="kpis" id="kpiRow"></section>
+      <section class="grid2">
+        <div class="card"><h3>Top 10 Vendors by Invoice Amount</h3><canvas id="c1"></canvas></div>
+        <div class="card"><h3>Monthly On-Time Delivery Trend</h3><canvas id="c2"></canvas></div>
+        <div class="card"><h3>Ordered vs Received Quantity</h3><canvas id="c3"></canvas></div>
+        <div class="card"><h3>Price Variance %</h3><canvas id="c4"></canvas></div>
+      </section>
+      <section class="card">
+        <h3>Vendor Table (click header to sort)</h3>
+        <div class="scroll"><table id="mainTbl"><thead></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+
+    <div id="tab-leak" class="hidden card">
+      <h3>Money Leakage Tracker</h3>
+      <p class="muted">Overcharge = max(0, (invoice_unit_price − po_unit_price) × received_qty) · Unreceived billing = max(0, invoice_amount − received_qty × invoice_unit_price)</p>
+      <div class="scroll"><table id="leakTbl"></table></div>
+    </div>
+
+    <div id="tab-card" class="hidden card">
+      <h3>Vendor Report Card</h3>
+      <p class="muted">Cut-offs — Delivery (OTD %): A≥95, B≥85, C≥75, D&lt;75 · Fill %: A≥98, B≥92, C≥85, D&lt;85 · Price (|Var %|): A≤1, B≤3, C≤5, D&gt;5</p>
+      <div class="scroll"><table id="cardTbl"></table></div>
+    </div>
+
+    <div id="tab-cmp" class="hidden card">
+      <h3>Compare Two Vendors</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <select id="cmp1" onchange="renderCompare()"></select>
+        <span>vs</span>
+        <select id="cmp2" onchange="renderCompare()"></select>
+      </div>
+      <div class="scroll"><table id="cmpTbl"></table></div>
+    </div>
+
+    <div id="tab-act" class="hidden card">
+      <h3>Rule-Based Action List</h3>
+      <div class="scroll"><table id="actTbl"></table></div>
+    </div>
+  </div>
+</main>
+
+<script type="py" config='{"packages":["pandas"]}'>
+import io
+import json
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+warnings.filterwarnings("ignore", category=FutureWarning)
+from js import document, window, console
+
+try:
+    step_el = document.getElementById("pyStep")
+    if step_el:
+        step_el.textContent = "Loading pandas…"
+    import pandas as pd
+    from pyodide.ffi import create_proxy
+except Exception as startup_err:
+    console.error("PyScript startup error:", str(startup_err))
+    document.getElementById("pyLoading").innerHTML = (
+        '<div class="err-card" role="alert">'
+        '<div class="err-card-head"><span>Failed to start Python environment</span></div>'
+        f'<div>{str(startup_err)}</div>'
+        '<div class="err-hint"><strong>How to fix:</strong> Serve via <code>python -m http.server 8000</code> and open <code>http://localhost:8000/index.html</code>. '
+        '<button class="btn" style="margin-left:8px" onclick="location.reload()">Retry</button></div></div>'
+    )
+    raise
+
+REQUIRED = [
+    "vendor_name", "promised_date", "receipt_date", "ordered_qty",
+    "received_qty", "po_unit_price", "invoice_unit_price", "invoice_amount",
+]
+NUMERIC_COLS = ["ordered_qty", "received_qty", "po_unit_price", "invoice_unit_price", "invoice_amount"]
+
+raw_csv_text = ""
+window.V_ROWS = []
+window.M_LABELS = []
+window.M_OTD = []
+window.PERF_CSV = ""
+
+def set_msg(kind, text):
+    document.getElementById("statusMsg").innerHTML = f'<div class="msg {kind}">{text}</div>'
+
+def show_error_card(title, message, hint="Check your CSV format and try again."):
+    el = document.getElementById("statusMsg")
+    safe_title = str(title).replace("<", "&lt;").replace(">", "&gt;")
+    safe_msg = str(message).replace("<", "&lt;").replace(">", "&gt;")
+    safe_hint = str(hint).replace("<", "&lt;").replace(">", "&gt;")
+    el.innerHTML = (
+        '<div class="err-card" role="alert">'
+        f'<div class="err-card-head"><span>{safe_title}</span>'
+        '<button class="err-dismiss" aria-label="Dismiss error" onclick="this.closest(\'.err-card\').remove()">×</button></div>'
+        f'<div>{safe_msg}</div>'
+        f'<div class="err-hint"><strong>How to fix:</strong> {safe_hint}</div>'
+        '</div>'
+    )
+
+def _read_normalized_csv(text):
+    df = pd.read_csv(io.StringIO(text))
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    return df
+
+async def on_file_change(event):
+    global raw_csv_text
+    files = event.target.files
+    if not files or files.length == 0:
+        return
+    f = files.item(0)
+    if not str(f.name).lower().endswith(".csv"):
+        show_error_card("Unsupported file type", f"'{f.name}' is not a CSV file.", "Please choose a UTF-8 encoded .csv file.")
+        document.getElementById("loadBtn").disabled = True
+        return
+    raw_csv_text = await f.text()
+    if not raw_csv_text or not raw_csv_text.strip():
+        show_error_card("Empty file", "The selected CSV file contains no data.", "Upload a CSV with a header row and at least one transaction row.")
+        document.getElementById("loadBtn").disabled = True
+        return
+    try:
+        df = _read_normalized_csv(raw_csv_text)
+    except Exception as e:
+        show_error_card("Could not parse CSV", str(e), "Ensure the file is a valid comma-separated UTF-8 CSV.")
+        document.getElementById("loadBtn").disabled = True
+        return
+    missing = [c for c in REQUIRED if c not in df.columns]
+    head = df.head(5)
+    thead = "<thead><tr>" + "".join(f"<th>{c}</th>" for c in head.columns) + "</tr></thead>"
+    tbody = "<tbody>" + "".join("<tr>" + "".join(f"<td>{'' if pd.isna(v) else v}</td>" for v in row) + "</tr>" for row in head.itertuples(index=False, name=None)) + "</tbody>"
+    document.getElementById("previewTbl").innerHTML = thead + tbody
+    document.getElementById("previewWrap").classList.remove("hidden")
+    if missing:
+        show_error_card("Missing required columns", ", ".join(missing), "Add these columns to your CSV header row and re-upload.")
+        document.getElementById("loadBtn").disabled = True
+    elif df.empty:
+        show_error_card("Header only — no data rows", "Your CSV has valid headers but 0 transaction rows.", "Add at least one data row below the header.")
+        document.getElementById("loadBtn").disabled = True
+    else:
+        set_msg("ok", f"All {len(REQUIRED)} required columns found ({len(df):,} rows). Click Validate and load.")
+        document.getElementById("loadBtn").disabled = False
+
+def _compute_and_publish(df):
+    df = df.copy()
+    df["vendor_name"] = df["vendor_name"].astype(str).str.strip()
+    df["promised_dt"] = pd.to_datetime(df["promised_date"], errors="coerce")
+    df["receipt_dt"] = pd.to_datetime(df["receipt_date"], errors="coerce")
+    for c in ["ordered_qty", "received_qty", "po_unit_price", "invoice_unit_price", "invoice_amount", "defect_qty"]:
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["on_time"] = (df["receipt_dt"] <= df["promised_dt"]).astype(float)
+    df["price_diff_val"] = (df["invoice_unit_price"] - df["po_unit_price"]) * df["received_qty"]
+    df["po_val"] = df["po_unit_price"] * df["received_qty"]
+    df["overcharge"] = df["price_diff_val"].clip(lower=0.0)
+    df["unreceived_billing"] = (df["invoice_amount"] - (df["received_qty"] * df["invoice_unit_price"])).clip(lower=0.0)
+
+    has_defect = "defect_qty" in df.columns and df["defect_qty"].notna().any()
+    has_res = (
+        "issue_date" in df.columns
+        and "resolved_date" in df.columns
+        and df["issue_date"].notna().any()
+        and df["resolved_date"].notna().any()
+    )
+    if has_res:
+        df["res_days"] = (
+            pd.to_datetime(df["resolved_date"], errors="coerce")
+            - pd.to_datetime(df["issue_date"], errors="coerce")
+        ).dt.days
+
+    agg_spec = dict(
+        line_count=("vendor_name", "count"),
+        invoice_amount=("invoice_amount", "sum"),
+        ordered_qty=("ordered_qty", "sum"),
+        received_qty=("received_qty", "sum"),
+        otd_pct=("on_time", lambda s: round(float(s.mean()) * 100.0, 2) if len(s) else 0.0),
+        price_diff_val=("price_diff_val", "sum"),
+        po_val=("po_val", "sum"),
+        overcharge=("overcharge", "sum"),
+        unreceived_billing=("unreceived_billing", "sum"),
+    )
+    if has_defect:
+        agg_spec["defect_qty"] = ("defect_qty", "sum")
+    if has_res:
+        agg_spec["avg_resolution_days"] = ("res_days", lambda s: round(float(s.dropna().mean()), 2) if s.dropna().size else None)
+
+    g = df.groupby("vendor_name", as_index=False).agg(**agg_spec)
+    g["fill_rate_pct"] = g.apply(lambda r: round(100.0 * r["received_qty"] / r["ordered_qty"], 2) if r["ordered_qty"] else 0.0, axis=1)
+    g["price_variance_pct"] = g.apply(lambda r: round(100.0 * r["price_diff_val"] / r["po_val"], 2) if r["po_val"] else 0.0, axis=1)
+    g["total_leakage"] = (g["overcharge"] + g["unreceived_billing"]).round(2)
+    if has_defect:
+        g["defect_rate_pct"] = g.apply(lambda r: round(100.0 * (r["defect_qty"] or 0.0) / r["received_qty"], 2) if r["received_qty"] else 0.0, axis=1)
+    drop_cols = ["price_diff_val", "po_val"] + (["defect_qty"] if has_defect else [])
+    g = g.drop(columns=drop_cols).sort_values("invoice_amount", ascending=False).reset_index(drop=True)
+
+    tdf = pd.DataFrame({"month": df["receipt_dt"].dt.to_period("M").astype(str), "on_time": df["on_time"]}).dropna(subset=["month"])
+    m = tdf.groupby("month", as_index=False)["on_time"].mean().sort_values("month")
+
+    window.V_ROWS_JSON = json.dumps(g.where(pd.notna(g), None).to_dict(orient="records"))
+    window.M_LABELS_JSON = json.dumps(m["month"].tolist())
+    window.M_OTD_JSON = json.dumps((m["on_time"] * 100.0).round(2).tolist())
+    window.PERF_CSV = g.to_csv(index=False)
+    return g
+
+def apply_date_filter():
+    if not raw_csv_text:
+        return
+    df = pd.read_csv(io.StringIO(raw_csv_text))
+    df["receipt_dt"] = pd.to_datetime(df["receipt_date"], errors="coerce")
+    fd = document.getElementById("fromDate").value
+    td = document.getElementById("toDate").value
+    if fd:
+        df = df[df["receipt_dt"] >= pd.to_datetime(fd)]
+    if td:
+        df = df[df["receipt_dt"] <= pd.to_datetime(td)]
+    if df.empty:
+        set_msg("err", "No rows match the selected date range.")
+        return
+    _compute_and_publish(df)
+    window.initDashboard()
+
+def on_load(event):
+    if not raw_csv_text:
+        return
+    try:
+        df = _read_normalized_csv(raw_csv_text)
+        bad_issues = []
+        for col in ["promised_date", "receipt_date"]:
+            parsed = pd.to_datetime(df[col], errors="coerce")
+            bad_rows = [int(i) + 2 for i in df.index[parsed.isna()]]
+            if bad_rows:
+                sample = ", ".join(map(str, bad_rows[:10]))
+                bad_issues.append(f"{len(bad_rows)} invalid {col} row(s) (e.g. rows {sample})")
+        for col in NUMERIC_COLS:
+            nums = pd.to_numeric(df[col], errors="coerce")
+            bad_rows = [int(i) + 2 for i in df.index[nums.isna() | (nums < 0)]]
+            if bad_rows:
+                sample = ", ".join(map(str, bad_rows[:10]))
+                bad_issues.append(f"{len(bad_rows)} invalid/negative {col} row(s) (e.g. rows {sample})")
+        if bad_issues:
+            show_error_card("Data validation failed", " · ".join(bad_issues), "Fix the flagged rows in your CSV and re-upload.")
+            return
+        g = _compute_and_publish(df)
+        rd = pd.to_datetime(df["receipt_date"], errors="coerce").dropna()
+        dr = f"{rd.min().strftime('%Y-%m-%d')} to {rd.max().strftime('%Y-%m-%d')}" if not rd.empty else "N/A"
+        document.getElementById("downloadBtn").disabled = False
+        document.getElementById("appArea").classList.remove("hidden")
+        window.applyDateFilter = create_proxy(apply_date_filter)
+        window.initDashboard()
+        set_msg("ok", f"Loaded {len(df):,} rows across {len(g)} vendors ({dr}).")
+    except Exception as e:
+        show_error_card("Could not load CSV", str(e), "Verify your CSV formatting and try again.")
+
+document.getElementById("csvFile").addEventListener("change", create_proxy(on_file_change))
+document.getElementById("loadBtn").addEventListener("click", create_proxy(on_load))
+document.getElementById("pyLoading").style.display = "none"
+document.getElementById("pyReady").classList.remove("hidden")
+window.PY_READY = True
+</script>
+
+<script>
+  const _pyStart = Date.now();
+  const _pyTimer = setInterval(() => {
+    if (window.PY_READY) { clearInterval(_pyTimer); return; }
+    const secs = Math.floor((Date.now() - _pyStart) / 1000);
+    const el = document.getElementById("pyElapsed");
+    if (el) el.textContent = String(secs);
+    if (secs >= 60) {
+      clearInterval(_pyTimer);
+      document.getElementById("pyLoading").innerHTML =
+        '<div class="err-card" role="alert"><div class="err-card-head"><span>Python environment timed out (60s)</span></div>' +
+        '<div>Likely causes: slow internet connection, blocked CDN (pyscript.net), browser extensions, or opening via file:// instead of http://localhost:8000/index.html.</div>' +
+        '<div class="err-hint"><button class="btn" onclick="location.reload()">Retry</button></div></div>';
+    }
+  }, 1000);
+</script>
+
+<script>
+  let ROWS = [], M_LABELS = [], M_OTD = [], sortCol = 'invoice_amount', sortAsc = false, charts = [];
+  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+  function toggleTheme(){
+    document.body.classList.toggle('dark');
+    localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+  }
+  function showTab(id, btn){
+    ['dash','leak','card','cmp','act'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hidden', t!==id));
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function downloadCsv(){
+    const blob = new Blob([window.PERF_CSV || ''], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vendor_performance.csv'; a.click();
+  }
+  function badge(v, cuts=[95,85]){
+    if (v >= cuts[0]) return `<span class="badge b-good">Good · ${v}%</span>`;
+    if (v >= cuts[1]) return `<span class="badge b-warn">Watch · ${v}%</span>`;
+    return `<span class="badge b-poor">Poor · ${v}%</span>`;
+  }
+  function grade(v, [a,b,c], higher=true){
+    if (higher) return v>=a?'A':v>=b?'B':v>=c?'C':'D';
+    return v<=a?'A':v<=b?'B':v<=c?'C':'D';
+  }
+  window.initDashboard = function(){
+    ROWS = JSON.parse(window.V_ROWS_JSON || '[]');
+    M_LABELS = JSON.parse(window.M_LABELS_JSON || '[]');
+    M_OTD = JSON.parse(window.M_OTD_JSON || '[]');
+    const names = ROWS.map(r => r.vendor_name);
+    ['vendorFilter','cmp1','cmp2'].forEach((id,i) => {
+      const el = document.getElementById(id);
+      el.innerHTML = (id==='vendorFilter' ? '<option value="">All vendors</option>' : '') + names.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (id==='cmp2' && names.length>1) el.selectedIndex = 1;
+    });
+    renderAll(); renderExtras(); renderCompare();
+  };
+  function renderAll(){
+    const fv = document.getElementById('vendorFilter').value;
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    let data = ROWS.filter(r => (!fv || r.vendor_name===fv) && (!q || r.vendor_name.toLowerCase().includes(q)));
+    data.sort((a,b) => {
+      const x=a[sortCol], y=b[sortCol];
+      return typeof x==='string' ? (sortAsc?x.localeCompare(y):y.localeCompare(x)) : (sortAsc?x-y:y-x);
+    });
+    const spend = data.reduce((s,r)=>s+r.invoice_amount,0);
+    const otd = data.length ? data.reduce((s,r)=>s+r.otd_pct,0)/data.length : 0;
+    const fill = data.length ? data.reduce((s,r)=>s+r.fill_rate_pct,0)/data.length : 0;
+    const leak = data.reduce((s,r)=>s+r.total_leakage,0);
+    document.getElementById('kpiRow').innerHTML = [
+      ['Total Vendors', data.length],
+      ['Invoice Amount', '$'+spend.toLocaleString(undefined,{maximumFractionDigits:2})],
+      ['Avg On-Time Rate', otd.toFixed(1)+'%'],
+      ['Avg Fill Rate', fill.toFixed(1)+'%'],
+      ['Money Leakage', '$'+leak.toLocaleString(undefined,{maximumFractionDigits:2})],
+    ].map(([k,v])=>`<div class="card" style="margin:0"><div class="kpi-label">${k}</div><div class="kpi-val">${v}</div></div>`).join('');
+
+    const cols = ['vendor_name','line_count','invoice_amount','otd_pct','fill_rate_pct','price_variance_pct','total_leakage'];
+    document.querySelector('#mainTbl thead').innerHTML = '<tr>'+cols.map(c=>`<th onclick="setSort('${c}')">${c}</th>`).join('')+'</tr>';
+    document.querySelector('#mainTbl tbody').innerHTML = data.map(r=>'<tr>'+cols.map(c=>c==='otd_pct'?`<td>${badge(r[c])}</td>`:`<td>${r[c]}</td>`).join('')+'</tr>').join('');
+
+    charts.forEach(c=>c.destroy());
+    const top = data.slice(0,10);
+    charts = [
+      new Chart(document.getElementById('c1'),{type:'bar',data:{labels:top.map(r=>r.vendor_name),datasets:[{label:'Invoice ($)',data:top.map(r=>r.invoice_amount),backgroundColor:'#4f46e5'}]}}),
+      new Chart(document.getElementById('c2'),{type:'line',data:{labels:M_LABELS,datasets:[{label:'OTD %',data:M_OTD,borderColor:'#0d9488',tension:0.3}]}}),
+      new Chart(document.getElementById('c3'),{type:'bar',data:{labels:top.map(r=>r.vendor_name),datasets:[{label:'Ordered',data:top.map(r=>r.ordered_qty),backgroundColor:'#94a3b8'},{label:'Received',data:top.map(r=>r.received_qty),backgroundColor:'#0d9488'}]}}),
+      new Chart(document.getElementById('c4'),{type:'bar',data:{labels:top.map(r=>r.vendor_name),datasets:[{label:'Price Var %',data:top.map(r=>r.price_variance_pct),backgroundColor:'#d97706'}]}}),
+    ];
+  }
+  function setSort(c){ if(sortCol===c) sortAsc=!sortAsc; else {sortCol=c; sortAsc=false;} renderAll(); }
+  function renderExtras(){
+    const leak = [...ROWS].sort((a,b)=>b.total_leakage-a.total_leakage);
+    document.getElementById('leakTbl').innerHTML = '<thead><tr><th>Vendor</th><th>Overcharge</th><th>Unreceived Billing</th><th>Total Leakage</th></tr></thead><tbody>'
+      + leak.map(r=>`<tr><td>${r.vendor_name}</td><td>$${r.overcharge.toFixed(2)}</td><td>$${r.unreceived_billing.toFixed(2)}</td><td><strong>$${r.total_leakage.toFixed(2)}</strong></td></tr>`).join('') + '</tbody>';
+    document.getElementById('cardTbl').innerHTML = '<thead><tr><th>Vendor</th><th>Delivery</th><th>Fill Rate</th><th>Price</th></tr></thead><tbody>'
+      + ROWS.map(r=>`<tr><td>${r.vendor_name}</td><td>Grade ${grade(r.otd_pct,[95,85,75],true)} (${r.otd_pct}%)</td><td>Grade ${grade(r.fill_rate_pct,[98,92,85],true)} (${r.fill_rate_pct}%)</td><td>Grade ${grade(Math.abs(r.price_variance_pct),[1,3,5],false)} (${r.price_variance_pct}%)</td></tr>`).join('') + '</tbody>';
+    const acts = [];
+    ROWS.forEach(r=>{
+      if(r.otd_pct<85) acts.push(`<tr><td>${r.vendor_name}</td><td>Low OTD (${r.otd_pct}%)</td><td>Hold delivery SLA review and request corrective action plan.</td></tr>`);
+      if(r.fill_rate_pct<92) acts.push(`<tr><td>${r.vendor_name}</td><td>Short Fill (${r.fill_rate_pct}%)</td><td>Review safety stock and evaluate backup vendor.</td></tr>`);
+      if(r.total_leakage>0) acts.push(`<tr><td>${r.vendor_name}</td><td>Leakage ($${r.total_leakage.toFixed(2)})</td><td>Audit invoices against PO prices and request credit memo.</td></tr>`);
+    });
+    document.getElementById('actTbl').innerHTML = '<thead><tr><th>Vendor</th><th>Flag</th><th>Next Step</th></tr></thead><tbody>'
+      + (acts.join('') || '<tr><td colspan="3">No flagged vendors.</td></tr>') + '</tbody>';
+  }
+  function renderCompare(){
+    const r1 = ROWS.find(r=>r.vendor_name===document.getElementById('cmp1').value) || {};
+    const r2 = ROWS.find(r=>r.vendor_name===document.getElementById('cmp2').value) || {};
+    const m = [['Invoice Amount','invoice_amount'],['OTD %','otd_pct'],['Fill Rate %','fill_rate_pct'],['Price Var %','price_variance_pct'],['Total Leakage','total_leakage']];
+    document.getElementById('cmpTbl').innerHTML = `<thead><tr><th>Metric</th><th>${r1.vendor_name||''}</th><th>${r2.vendor_name||''}</th></tr></thead><tbody>`
+      + m.map(([l,k])=>`<tr><td>${l}</td><td>${r1[k]??'—'}</td><td>${r2[k]??'—'}</td></tr>`).join('') + '</tbody>';
+  }
+</script>
+</body>
+</html>
